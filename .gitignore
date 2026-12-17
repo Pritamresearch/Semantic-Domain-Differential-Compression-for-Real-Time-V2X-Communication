@@ -1,0 +1,8 @@
+build/
+*.exe
+*.o
+*.obj
+*.pdb
+.vs/
+.vscode/
+icdcit proof.pdf
