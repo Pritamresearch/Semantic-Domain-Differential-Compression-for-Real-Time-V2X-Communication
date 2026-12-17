@@ -39,7 +39,16 @@ Sharing raw semantic segmentation masks across Vehicle-to-Everything (V2X) links
 │   ├── codec.cpp
 │   ├── bitstream.cpp
 │   ├── hybrid.cpp
-│   └── benchmark.cpp    # Synthetic V2X benchmark across nuScenes & field-test resolutions
+│   ├── benchmark.cpp    # Synthetic V2X benchmark across nuScenes & field-test resolutions
+│   ├── qualitative.cpp  # Synthetic qualitative JSON exporter
+│   └── real_clip.cpp    # C++ CARLE runner for real YOLO11n-seg mask sequences (masks.bin)
+├── scripts/
+│   ├── extract_yolo_masks.py     # Extracts 4-class YOLO11n-seg masks from driving video
+│   ├── render_qualitative_png.py # Renders multi-row qualitative comparison strip
+│   └── render_qualitative_gif.py # Renders animated qualitative GIF
+├── assets/
+│   ├── real_qualitative.gif      # Animated real-clip qualitative output
+│   └── real_qualitative_strip.png
 ├── tests/
 │   └── test_carle.cpp   # Unit & property tests (lossless round-trip, Eq. 4, packet loss/join)
 ├── CMakeLists.txt
@@ -81,6 +90,21 @@ Sample output from `carle_benchmark` (synthetic V2X sequences, $1\text{ Kb} = 10
 | nuScenes (`900x1600`) dense  | 11250.0 | 100.8 (111.6x) | 52.7 (213.5x) | 52.8 (213.0x) | 0.884% | 0.34 | 0.01 |
 | Field (`848x478`) mixed      | 3166.8  | 15.2 (207.7x) | 8.0 (393.6x) | 8.1 (391.8x) | 0.234% | 0.09 | 0.00 |
 | Field (`848x478`) dense      | 3166.8  | 41.0 (77.2x)  | 21.6 (146.7x) | 21.6 (146.4x) | 1.134% | 0.11 | 0.00 |
+
+---
+
+## Qualitative Results (Real Driving Clip, `YOLO11n-seg`)
+
+Evaluated on 60 consecutive `1280×720` frames of a real driving clip (`00a0f008-3c67908e.mov`) using `YOLO11n-seg` 4-class projection + the C++ CARLE codec:
+
+![Animated CARLE Qualitative Results](assets/real_qualitative.gif)
+
+- **Raw 8-bit mask**: `7,200.0 Kb/frame`
+- **CARLE**: `33.80 Kb/frame` (**213.0×** aggregate CR)
+- **Intra-RLE**: `20.73 Kb/frame` (**347.4×** aggregate CR)
+- **Hybrid (N=30, adaptive)**: `20.82 Kb/frame` (**345.8×** aggregate CR)
+- **Mean $\delta_{\text{pix}}$**: `2.963%` | **Min `mIoU`**: `1.000` (lossless)
+- **Encode / Receiver Update Latency**: `0.25 ms` / `0.01 ms` per frame
 
 ---
 

@@ -1,4 +1,7 @@
 build/
+.venv/
+data/
+*.pt
 *.exe
 *.o
 *.obj
